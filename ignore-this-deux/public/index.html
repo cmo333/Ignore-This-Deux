@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ignore This: Part Deux</title>
+<meta name="description" content="Generative flow field art by CMO333. The sequel collection.">
+<meta property="og:title" content="Ignore This: Part Deux">
+<meta property="og:description" content="Generative flow field art — from love by CMO333 @hellaorganics">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@hellaorganics">
+<meta name="twitter:creator" content="@hellaorganics">
+<meta name="twitter:title" content="Ignore This: Part Deux">
+<meta name="twitter:description" content="Generative flow field art — from love by CMO333">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&family=Playfair+Display:ital,wght@0,400;1,400&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #0a0a0a;
+    color: #e0e0e0;
+    font-family: 'JetBrains Mono', monospace;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-x: hidden;
+  }
+
+  header {
+    width: 100%;
+    padding: 24px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #1a1a1a;
+  }
+
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 400;
+    font-style: italic;
+    font-size: 18px;
+    letter-spacing: 0.02em;
+    color: #888;
+  }
+
+  header .seed-display {
+    font-size: 11px;
+    color: #444;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .canvas-wrap {
+    position: relative;
+    margin: 24px auto;
+    display: flex;
+    justify-content: center;
+  }
+
+  canvas {
+    display: block;
+    border: 1px solid #1a1a1a;
+  }
+
+  .controls {
+    width: 100%;
+    max-width: 900px;
+    padding: 20px 32px 40px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+  }
+
+  .control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .control-group label {
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #555;
+  }
+
+  .control-group input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 2px;
+    background: #333;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .control-group input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #e0e0e0;
+    cursor: pointer;
+  }
+
+  .control-group select {
+    background: #111;
+    border: 1px solid #2a2a2a;
+    color: #ccc;
+    padding: 6px 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .control-group .value {
+    font-size: 11px;
+    color: #666;
+    text-align: right;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    align-items: end;
+  }
+
+  button {
+    background: #e0e0e0;
+    color: #0a0a0a;
+    border: none;
+    padding: 8px 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  button:hover { background: #fff; }
+
+  button.secondary {
+    background: transparent;
+    color: #666;
+    border: 1px solid #333;
+  }
+
+  button.secondary:hover {
+    color: #e0e0e0;
+    border-color: #666;
+  }
+
+  .keyboard-hint {
+    text-align: center;
+    padding: 0 32px 12px;
+    font-size: 10px;
+    color: #333;
+    letter-spacing: 0.1em;
+  }
+
+  footer {
+    width: 100%;
+    text-align: center;
+    padding: 16px 32px 32px;
+    border-top: 1px solid #1a1a1a;
+    margin-top: 8px;
+  }
+
+  footer .credit {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 14px;
+    color: #555;
+    margin-bottom: 6px;
+  }
+
+  footer a {
+    color: #666;
+    text-decoration: none;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    transition: color 0.2s;
+  }
+
+  footer a:hover { color: #e0e0e0; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Ignore This: Part Deux</h1>
+  <span class="seed-display" id="seedDisplay">SEED: 0000</span>
+</header>
+
+<div class="canvas-wrap">
+  <canvas id="canvas" width="800" height="800"></canvas>
+</div>
+
+<div class="controls">
+  <div class="control-group">
+    <label>Tile Density</label>
+    <input type="range" id="density" min="20" max="300" value="120">
+    <span class="value" id="densityVal">120</span>
+  </div>
+
+  <div class="control-group">
+    <label>Noise Scale</label>
+    <input type="range" id="noiseScale" min="1" max="100" value="15">
+    <span class="value" id="noiseScaleVal">0.015</span>
+  </div>
+
+  <div class="control-group">
+    <label>Layers</label>
+    <input type="range" id="layers" min="1" max="5" value="3">
+    <span class="value" id="layersVal">3</span>
+  </div>
+
+  <div class="control-group">
+    <label>Stroke Weight</label>
+    <input type="range" id="weight" min="1" max="8" value="2">
+    <span class="value" id="weightVal">2</span>
+  </div>
+
+  <div class="control-group">
+    <label>Render Mode</label>
+    <select id="renderMode">
+      <option value="lines">Lines</option>
+      <option value="arcs">Arcs</option>
+      <option value="dots">Dot Field</option>
+      <option value="crosses">Crosses</option>
+      <option value="triangles">Triangles</option>
+      <option value="mixed" selected>Mixed</option>
+      <option value="flow">Flow Trails</option>
+    </select>
+  </div>
+
+  <div class="control-group">
+    <label>Palette</label>
+    <select id="palette">
+      <option value="mono">Monochrome</option>
+      <option value="ember" selected>Ember</option>
+      <option value="ocean">Deep Ocean</option>
+      <option value="forest">Moss & Stone</option>
+      <option value="neon">Electric</option>
+      <option value="sunset">Blood Orange</option>
+      <option value="ice">Glacial</option>
+      <option value="custom">Spectral</option>
+    </select>
+  </div>
+
+  <div class="control-group">
+    <label>Background</label>
+    <select id="bgMode">
+      <option value="dark" selected>Dark</option>
+      <option value="light">Light</option>
+      <option value="paper">Paper</option>
+      <option value="ink">Deep Ink</option>
+    </select>
+  </div>
+
+  <div class="control-group btn-row">
+    <button id="generate">Generate</button>
+    <button class="secondary" id="save">Save PNG</button>
+  </div>
+</div>
+
+<div class="keyboard-hint">
+  SPACE — regenerate &nbsp;&nbsp; S — save &nbsp;&nbsp; scroll on canvas — adjust density
+</div>
+
+<footer>
+  <div class="credit">from love by CMO333</div>
+  <a href="https://x.com/hellaorganics" target="_blank" rel="noopener">@hellaorganics</a>
+</footer>
+
+<script>
+// ============================================================
+// Simplex-style noise (2D) — compact implementation
+// ============================================================
+class Noise {
+  constructor(seed) {
+    this.seed = seed;
+    this.perm = new Uint8Array(512);
+    this.grad = [
+      [1,1],[-1,1],[1,-1],[-1,-1],
+      [1,0],[-1,0],[0,1],[0,-1]
+    ];
+    const p = new Uint8Array(256);
+    for (let i = 0; i < 256; i++) p[i] = i;
+    // Fisher-Yates with seeded random
+    let s = seed;
+    for (let i = 255; i > 0; i--) {
+      s = (s * 16807 + 0) % 2147483647;
+      const j = s % (i + 1);
+      [p[i], p[j]] = [p[j], p[i]];
+    }
+    for (let i = 0; i < 512; i++) this.perm[i] = p[i & 255];
+  }
+
+  dot2(g, x, y) { return g[0]*x + g[1]*y; }
+
+  noise2D(x, y) {
+    const F2 = 0.5 * (Math.sqrt(3) - 1);
+    const G2 = (3 - Math.sqrt(3)) / 6;
+    const s = (x + y) * F2;
+    const i = Math.floor(x + s);
+    const j = Math.floor(y + s);
+    const t = (i + j) * G2;
+    const X0 = i - t, Y0 = j - t;
+    const x0 = x - X0, y0 = y - Y0;
+    const i1 = x0 > y0 ? 1 : 0;
+    const j1 = x0 > y0 ? 0 : 1;
+    const x1 = x0 - i1 + G2, y1 = y0 - j1 + G2;
+    const x2 = x0 - 1 + 2*G2, y2 = y0 - 1 + 2*G2;
+    const ii = i & 255, jj = j & 255;
+    const gi0 = this.perm[ii + this.perm[jj]] % 8;
+    const gi1 = this.perm[ii + i1 + this.perm[jj + j1]] % 8;
+    const gi2 = this.perm[ii + 1 + this.perm[jj + 1]] % 8;
+    let n0 = 0, n1 = 0, n2 = 0;
+    let t0 = 0.5 - x0*x0 - y0*y0;
+    if (t0 > 0) { t0 *= t0; n0 = t0 * t0 * this.dot2(this.grad[gi0], x0, y0); }
+    let t1 = 0.5 - x1*x1 - y1*y1;
+    if (t1 > 0) { t1 *= t1; n1 = t1 * t1 * this.dot2(this.grad[gi1], x1, y1); }
+    let t2 = 0.5 - x2*x2 - y2*y2;
+    if (t2 > 0) { t2 *= t2; n2 = t2 * t2 * this.dot2(this.grad[gi2], x2, y2); }
+    return 70 * (n0 + n1 + n2) * 0.5 + 0.5; // normalize to 0..1
+  }
+
+  fbm(x, y, octaves = 4) {
+    let val = 0, amp = 1, freq = 1, max = 0;
+    for (let i = 0; i < octaves; i++) {
+      val += this.noise2D(x * freq, y * freq) * amp;
+      max += amp;
+      amp *= 0.5;
+      freq *= 2;
+    }
+    return val / max;
+  }
+}
+
+// ============================================================
+// Palettes
+// ============================================================
+const PALETTES = {
+  mono: { colors: ['#e0e0e0','#aaa','#888','#555','#333'], bg: null },
+  ember: { colors: ['#ff6b35','#d63230','#f7c59f','#efefd0','#004e89'], bg: null },
+  ocean: { colors: ['#0d3b66','#1d6fa5','#5aaccc','#95d5e8','#c0f0f5'], bg: null },
+  forest: { colors: ['#4a5c3e','#7d8c6e','#a4b494','#c8c4a0','#e8d5b7'], bg: null },
+  neon: { colors: ['#ff006e','#8338ec','#3a86ff','#06d6a0','#ffbe0b'], bg: null },
+  sunset: { colors: ['#ff4800','#ff6000','#ff7b00','#ff9500','#ffaa00'], bg: null },
+  ice: { colors: ['#caf0f8','#90e0ef','#48cae4','#0096c7','#023e8a'], bg: null },
+  custom: { colors: ['#ff0054','#ff5400','#ffbd00','#00ff87','#0080ff','#7b2fff'], bg: null },
+};
+
+const BG_MODES = {
+  dark:  { bg: '#0a0a0a', stroke: null },
+  light: { bg: '#f5f0eb', stroke: null },
+  paper: { bg: '#e8e0d4', stroke: null },
+  ink:   { bg: '#050510', stroke: null },
+};
+
+// ============================================================
+// Main renderer
+// ============================================================
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+let currentSeed = Math.floor(Math.random() * 99999);
+
+function getParams() {
+  return {
+    density: +document.getElementById('density').value,
+    noiseScale: +document.getElementById('noiseScale').value / 1000,
+    layers: +document.getElementById('layers').value,
+    weight: +document.getElementById('weight').value,
+    renderMode: document.getElementById('renderMode').value,
+    palette: document.getElementById('palette').value,
+    bgMode: document.getElementById('bgMode').value,
+  };
+}
+
+function seededRandom(seed) {
+  let s = seed;
+  return function() {
+    s = (s * 16807 + 0) % 2147483647;
+    return (s - 1) / 2147483646;
+  };
+}
+
+function lerp(a, b, t) { return a + (b - a) * t; }
+
+function lerpColor(c1, c2, t) {
+  const r1 = parseInt(c1.slice(1,3),16), g1 = parseInt(c1.slice(3,5),16), b1 = parseInt(c1.slice(5,7),16);
+  const r2 = parseInt(c2.slice(1,3),16), g2 = parseInt(c2.slice(3,5),16), b2 = parseInt(c2.slice(5,7),16);
+  const r = Math.round(lerp(r1,r2,t)), g = Math.round(lerp(g1,g2,t)), b = Math.round(lerp(b1,b2,t));
+  return `rgb(${r},${g},${b})`;
+}
+
+function hexToRgba(hex, alpha) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
+function pickColor(colors, t, rand) {
+  const idx = Math.floor(t * (colors.length - 1));
+  const frac = t * (colors.length - 1) - idx;
+  const c1 = colors[Math.min(idx, colors.length-1)];
+  const c2 = colors[Math.min(idx+1, colors.length-1)];
+  return lerpColor(c1, c2, frac);
+}
+
+function drawGrain(ctx, w, h, amount) {
+  const imageData = ctx.getImageData(0, 0, w, h);
+  const data = imageData.data;
+  for (let i = 0; i < data.length; i += 4) {
+    const noise = (Math.random() - 0.5) * amount;
+    data[i]     = Math.min(255, Math.max(0, data[i] + noise));
+    data[i + 1] = Math.min(255, Math.max(0, data[i + 1] + noise));
+    data[i + 2] = Math.min(255, Math.max(0, data[i + 2] + noise));
+  }
+  ctx.putImageData(imageData, 0, 0);
+}
+
+function generate() {
+  const p = getParams();
+  const W = canvas.width, H = canvas.height;
+  const tileSize = W / p.density;
+  const noise = new Noise(currentSeed);
+  const rand = seededRandom(currentSeed);
+  const colors = PALETTES[p.palette].colors;
+  const bgInfo = BG_MODES[p.bgMode];
+
+  // Background
+  ctx.fillStyle = bgInfo.bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle background texture — concentric noise field
+  for (let bx = 0; bx < W; bx += 4) {
+    for (let by = 0; by < H; by += 4) {
+      const n = noise.fbm(bx * 0.002, by * 0.002, 2);
+      const alpha = n * 0.04;
+      ctx.fillStyle = p.bgMode === 'light' || p.bgMode === 'paper'
+        ? `rgba(0,0,0,${alpha})`
+        : `rgba(255,255,255,${alpha})`;
+      ctx.fillRect(bx, by, 4, 4);
+    }
+  }
+
+  // Render layers
+  for (let layer = 0; layer < p.layers; layer++) {
+    const layerOffset = layer * 100;
+    const layerAlpha = 1 - (layer * 0.15);
+
+    for (let x = 0; x < W; x += tileSize) {
+      for (let y = 0; y < H; y += tileSize) {
+        const nx = (x + layerOffset) * p.noiseScale;
+        const ny = (y + layerOffset) * p.noiseScale;
+        const n = noise.fbm(nx, ny, 3 + layer);
+        const angle = n * Math.PI * 4;
+
+        // Secondary noise for variation
+        const n2 = noise.noise2D(nx * 2.5 + 500, ny * 2.5 + 500);
+        const n3 = noise.fbm(nx * 0.5 + 1000, ny * 0.5 + 1000, 2);
+
+        // Color from noise
+        const color = pickColor(colors, n, rand);
+        const alpha = layerAlpha * lerp(0.3, 1.0, n2);
+
+        ctx.save();
+        ctx.translate(x + tileSize/2, y + tileSize/2);
+        ctx.rotate(angle);
+
+        const sw = p.weight * lerp(0.5, 1.5, n3);
+        ctx.lineWidth = sw;
+        ctx.strokeStyle = hexToRgba(color.startsWith('rgb') ? colorToHex(color) : color, alpha);
+        ctx.fillStyle = hexToRgba(color.startsWith('rgb') ? colorToHex(color) : color, alpha * 0.6);
+        ctx.lineCap = 'round';
+
+        let mode = p.renderMode;
+        if (mode === 'mixed') {
+          const modes = ['lines','arcs','dots','crosses','triangles'];
+          mode = modes[Math.floor(n2 * modes.length * 0.99)];
+        }
+
+        const len = tileSize * lerp(0.6, 1.4, n2);
+
+        switch(mode) {
+          case 'lines':
+            ctx.beginPath();
+            ctx.moveTo(-len/2, 0);
+            ctx.lineTo(len/2, 0);
+            ctx.stroke();
+            // Secondary thin perpendicular line
+            if (n3 > 0.6) {
+              ctx.lineWidth = sw * 0.3;
+              ctx.globalAlpha = alpha * 0.4;
+              ctx.beginPath();
+              ctx.moveTo(0, -len * 0.3);
+              ctx.lineTo(0, len * 0.3);
+              ctx.stroke();
+              ctx.globalAlpha = 1;
+            }
+            break;
+
+          case 'arcs':
+            const radius = len * 0.5;
+            const startAngle = -Math.PI * n2;
+            const endAngle = Math.PI * n3;
+            ctx.beginPath();
+            ctx.arc(0, 0, radius, startAngle, endAngle);
+            ctx.stroke();
+            break;
+
+          case 'dots':
+            const dotR = tileSize * lerp(0.1, 0.5, n2);
+            ctx.beginPath();
+            ctx.arc(0, 0, dotR, 0, Math.PI * 2);
+            if (n3 > 0.5) {
+              ctx.fill();
+            } else {
+              ctx.stroke();
+            }
+            break;
+
+          case 'crosses':
+            const cLen = len * 0.4;
+            ctx.beginPath();
+            ctx.moveTo(-cLen, 0); ctx.lineTo(cLen, 0);
+            ctx.moveTo(0, -cLen); ctx.lineTo(0, cLen);
+            ctx.stroke();
+            break;
+
+          case 'triangles':
+            const s = len * 0.4;
+            ctx.beginPath();
+            ctx.moveTo(0, -s);
+            ctx.lineTo(-s * 0.866, s * 0.5);
+            ctx.lineTo(s * 0.866, s * 0.5);
+            ctx.closePath();
+            if (n3 > 0.55) {
+              ctx.fill();
+            } else {
+              ctx.stroke();
+            }
+            break;
+
+          case 'flow':
+            // Flow trail — draw a series of connected segments following the field
+            ctx.beginPath();
+            let fx = 0, fy = 0;
+            ctx.moveTo(fx, fy);
+            const steps = Math.floor(lerp(4, 12, n2));
+            const stepLen = tileSize * 0.3;
+            for (let i = 0; i < steps; i++) {
+              const fnx = (x + fx + layerOffset) * p.noiseScale * 1.5;
+              const fny = (y + fy + layerOffset) * p.noiseScale * 1.5;
+              const fa = noise.fbm(fnx, fny, 2) * Math.PI * 4;
+              fx += Math.cos(fa) * stepLen;
+              fy += Math.sin(fa) * stepLen;
+              ctx.lineTo(fx, fy);
+            }
+            ctx.lineWidth = sw * 0.6;
+            ctx.stroke();
+            break;
+        }
+
+        ctx.restore();
+      }
+    }
+  }
+
+  // Apply grain
+  const grainAmount = (p.bgMode === 'light' || p.bgMode === 'paper') ? 15 : 20;
+  drawGrain(ctx, W, H, grainAmount);
+
+  // Update seed display
+  document.getElementById('seedDisplay').textContent = `SEED: ${String(currentSeed).padStart(5, '0')}`;
+}
+
+function colorToHex(rgb) {
+  const match = rgb.match(/\d+/g);
+  if (!match) return '#ffffff';
+  return '#' + match.slice(0,3).map(n => parseInt(n).toString(16).padStart(2,'0')).join('');
+}
+
+// ============================================================
+// Controls
+// ============================================================
+function wireControls() {
+  const sliders = ['density','noiseScale','layers','weight'];
+  sliders.forEach(id => {
+    const el = document.getElementById(id);
+    el.addEventListener('input', () => {
+      if (id === 'noiseScale') {
+        document.getElementById(id+'Val').textContent = (+el.value / 1000).toFixed(3);
+      } else {
+        document.getElementById(id+'Val').textContent = el.value;
+      }
+    });
+    el.addEventListener('change', () => generate());
+  });
+
+  document.getElementById('renderMode').addEventListener('change', generate);
+  document.getElementById('palette').addEventListener('change', generate);
+  document.getElementById('bgMode').addEventListener('change', () => {
+    const mode = document.getElementById('bgMode').value;
+    document.body.style.background = BG_MODES[mode].bg;
+    document.querySelector('header').style.borderBottomColor =
+      (mode === 'light' || mode === 'paper') ? '#ccc' : '#1a1a1a';
+    const labels = document.querySelectorAll('.control-group label, .control-group .value, header h1, .keyboard-hint, footer .credit, footer a');
+    labels.forEach(l => {
+      l.style.color = (mode === 'light' || mode === 'paper') ? '#666' : '';
+    });
+    generate();
+  });
+
+  document.getElementById('generate').addEventListener('click', () => {
+    currentSeed = Math.floor(Math.random() * 99999);
+    generate();
+  });
+
+  document.getElementById('save').addEventListener('click', () => {
+    const p = getParams();
+    const metadata = {
+      name: `Ignore This: Part Deux #${currentSeed}`,
+      collection: 'Ignore This: Part Deux',
+      artist: 'CMO333',
+      twitter: '@hellaorganics',
+      description: `Generative flow field art. Seed ${currentSeed}, ${p.renderMode} mode, ${p.palette} palette, density ${p.density}, ${p.layers} layers.`,
+      symbol: 'IGNR2',
+      seller_fee_basis_points: 500,
+      external_url: 'https://x.com/hellaorganics',
+      attributes: [
+        { trait_type: 'Seed', value: String(currentSeed) },
+        { trait_type: 'Render Mode', value: p.renderMode },
+        { trait_type: 'Palette', value: p.palette },
+        { trait_type: 'Density', value: String(p.density) },
+        { trait_type: 'Noise Scale', value: String(p.noiseScale) },
+        { trait_type: 'Layers', value: String(p.layers) },
+        { trait_type: 'Stroke Weight', value: String(p.weight) },
+        { trait_type: 'Background', value: p.bgMode },
+      ],
+      properties: {
+        category: 'image',
+        creators: [{ address: '', share: 100 }],
+        files: []
+      },
+      generated: new Date().toISOString(),
+    };
+
+    // Embed metadata into PNG tEXt chunks
+    canvas.toBlob(async (blob) => {
+      const buf = await blob.arrayBuffer();
+      const uint8 = new Uint8Array(buf);
+
+      // Build tEXt chunks to inject before IEND
+      function makeTEXtChunk(keyword, text) {
+        const keyBytes = new TextEncoder().encode(keyword);
+        const textBytes = new TextEncoder().encode(text);
+        const data = new Uint8Array(keyBytes.length + 1 + textBytes.length);
+        data.set(keyBytes, 0);
+        data[keyBytes.length] = 0; // null separator
+        data.set(textBytes, keyBytes.length + 1);
+
+        const chunkType = new TextEncoder().encode('tEXt');
+        const length = data.length;
+
+        // chunk = length(4) + type(4) + data + crc(4)
+        const chunk = new Uint8Array(12 + length);
+        const view = new DataView(chunk.buffer);
+        view.setUint32(0, length);
+        chunk.set(chunkType, 4);
+        chunk.set(data, 8);
+
+        // CRC over type + data
+        const crcData = new Uint8Array(4 + length);
+        crcData.set(chunkType, 0);
+        crcData.set(data, 4);
+        view.setUint32(8 + length, crc32(crcData));
+
+        return chunk;
+      }
+
+      // CRC32 table
+      const crcTable = new Uint32Array(256);
+      for (let n = 0; n < 256; n++) {
+        let c = n;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        crcTable[n] = c;
+      }
+      function crc32(buf) {
+        let crc = 0xFFFFFFFF;
+        for (let i = 0; i < buf.length; i++) crc = crcTable[(crc ^ buf[i]) & 0xFF] ^ (crc >>> 8);
+        return (crc ^ 0xFFFFFFFF) >>> 0;
+      }
+
+      // Build metadata chunks
+      const chunks = [
+        makeTEXtChunk('Title', metadata.name),
+        makeTEXtChunk('Artist', metadata.artist),
+        makeTEXtChunk('Description', metadata.description),
+        makeTEXtChunk('Collection', metadata.collection),
+        makeTEXtChunk('Symbol', metadata.symbol),
+        makeTEXtChunk('Twitter', metadata.twitter),
+        makeTEXtChunk('Generated', metadata.generated),
+        makeTEXtChunk('NFT_Metadata', JSON.stringify(metadata)),
+      ];
+
+      // Find IEND (last 12 bytes of PNG) and inject chunks before it
+      const iendStart = uint8.length - 12;
+      const beforeIEND = uint8.slice(0, iendStart);
+      const iend = uint8.slice(iendStart);
+
+      const totalLen = beforeIEND.length + chunks.reduce((s, c) => s + c.length, 0) + iend.length;
+      const result = new Uint8Array(totalLen);
+      let offset = 0;
+      result.set(beforeIEND, offset); offset += beforeIEND.length;
+      for (const chunk of chunks) { result.set(chunk, offset); offset += chunk.length; }
+      result.set(iend, offset);
+
+      // Download
+      const finalBlob = new Blob([result], { type: 'image/png' });
+      const url = URL.createObjectURL(finalBlob);
+      const link = document.createElement('a');
+      link.download = `ignore-this-deux-${currentSeed}.png`;
+      link.href = url;
+      link.click();
+      URL.revokeObjectURL(url);
+
+      // Also save JSON sidecar
+      const jsonBlob = new Blob([JSON.stringify(metadata, null, 2)], { type: 'application/json' });
+      const jsonUrl = URL.createObjectURL(jsonBlob);
+      const jsonLink = document.createElement('a');
+      jsonLink.download = `ignore-this-deux-${currentSeed}.json`;
+      jsonLink.href = jsonUrl;
+      setTimeout(() => { jsonLink.click(); URL.revokeObjectURL(jsonUrl); }, 500);
+    }, 'image/png');
+  });
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' && !e.target.matches('input,select,textarea')) {
+      e.preventDefault();
+      currentSeed = Math.floor(Math.random() * 99999);
+      generate();
+    }
+    if (e.code === 'KeyS' && !e.ctrlKey && !e.metaKey && !e.target.matches('input,select,textarea')) {
+      document.getElementById('save').click();
+    }
+  });
+
+  // Scroll on canvas to adjust density
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const el = document.getElementById('density');
+    let val = +el.value + (e.deltaY > 0 ? -5 : 5);
+    val = Math.max(20, Math.min(300, val));
+    el.value = val;
+    document.getElementById('densityVal').textContent = val;
+    generate();
+  }, { passive: false });
+}
+
+wireControls();
+generate();
+</script>
+</body>
+</html>
